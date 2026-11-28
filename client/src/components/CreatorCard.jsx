@@ -1,76 +1,111 @@
 import { Link } from 'react-router-dom';
+import { FALLBACK_AVATAR, FALLBACK_CAR_IMAGE } from '../data/creators';
 
 export default function CreatorCard({ creator }) {
-  return (
-    <div className="glass-panel" style={styles.card}>
-      {/* Cover / Header Shot */}
-      <div style={styles.imageContainer}>
-        <img 
-          src={creator.coverImage} 
-          alt={creator.name} 
-          style={styles.coverImage} 
-        />
-        <span style={styles.cityBadge}>{creator.city}</span>
-      </div>
+  const previewThumbs = (creator.gallery || []).slice(0, 3);
 
-      {/* Creator Info */}
+  return (
+    <article className="creator-card">
+      {/* Large Cinematic Cover Image */}
+      <Link to={`/creator/${creator.id}`} className="creator-card-cover">
+        <img
+          src={creator.coverImage}
+          alt={creator.coverAlt || `${creator.name} automotive showcase`}
+          loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            e.currentTarget.src = FALLBACK_CAR_IMAGE;
+          }}
+        />
+        <span style={styles.cityTag}>{creator.city}</span>
+      </Link>
+
+      {/* Editorial Body */}
       <div style={styles.body}>
         <div style={styles.headerRow}>
-          <div>
-            <h3 style={styles.name}>{creator.name}</h3>
-            <span style={styles.handle}>{creator.handle}</span>
+          <div style={styles.identityRow}>
+            <img
+              src={creator.avatar}
+              alt={`${creator.name} portrait`}
+              style={styles.avatar}
+              loading="lazy"
+              decoding="async"
+              onError={(e) => {
+                e.currentTarget.src = FALLBACK_AVATAR;
+              }}
+            />
+            <div>
+              <h3 style={styles.name}>{creator.name}</h3>
+              <span style={styles.handle}>{creator.handle}</span>
+            </div>
           </div>
-          <div style={styles.ratingBadge}>
-            ★ {creator.rating}
-          </div>
+
+          <span className="tabular-nums" style={styles.ratingText}>
+            ★ {creator.rating.toFixed(1)}
+          </span>
         </div>
 
         <p style={styles.specialty}>{creator.specialty}</p>
         <p style={styles.gear}>{creator.gear}</p>
 
+        {/* Integrated Portfolio Preview Strip */}
+        {previewThumbs.length > 0 && (
+          <div style={styles.thumbStrip}>
+            {previewThumbs.map((item, idx) => {
+              const imgSrc = typeof item === 'string' ? item : item.src;
+              const imgAlt =
+                typeof item === 'string'
+                  ? `${creator.name} work ${idx + 1}`
+                  : item.alt;
+
+              return (
+                <div key={idx} className="creator-card-thumb">
+                  <img
+                    src={imgSrc}
+                    alt={imgAlt}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.src = FALLBACK_CAR_IMAGE;
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         <div style={styles.footerRow}>
           <div>
-            <span style={styles.fromLabel}>Starting from</span>
-            <div style={styles.rate}>{creator.startingRate} <span style={styles.currency}>SAR</span></div>
+            <span style={styles.rateLabel}>Starting from</span>
+            <span className="tabular-nums" style={styles.rateValue}>
+              {creator.startingRate} SAR
+            </span>
           </div>
-          <Link to={`/creator/${creator.id}`} style={styles.viewBtn}>
-            View Portfolio
+
+          <Link to={`/creator/${creator.id}`} className="creator-card-link">
+            View Portfolio <span className="cta-arrow">↗</span>
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
 const styles = {
-  card: {
-    overflow: 'hidden',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  imageContainer: {
-    position: 'relative',
-    height: '18rem',
-    width: '100%',
-    overflow: 'hidden',
-  },
-  coverImage: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-  },
-  cityBadge: {
+  cityTag: {
     position: 'absolute',
     top: '1.2rem',
-    right: '1.2rem',
-    background: 'rgba(11, 12, 16, 0.75)',
-    backdropFilter: 'blur(10px)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
-    color: '#ffffff',
-    fontSize: '1.2rem',
+    left: '1.2rem',
+    background: 'rgba(9, 9, 11, 0.78)',
+    border: '1px solid #27292D',
+    borderRadius: '2px',
+    color: '#F2EFE9',
+    fontSize: '1.1rem',
     fontWeight: '600',
-    padding: '0.4rem 1rem',
-    borderRadius: '9999px',
+    letterSpacing: '0.12em',
+    textTransform: 'uppercase',
+    padding: '0.4rem 0.9rem',
   },
   body: {
     padding: '2rem',
@@ -81,70 +116,77 @@ const styles = {
   headerRow: {
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: '1rem',
+    alignItems: 'center',
+    gap: '1rem',
+    marginBottom: '1.2rem',
+  },
+  identityRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1.1rem',
+    minWidth: 0,
+  },
+  avatar: {
+    width: '3.8rem',
+    height: '3.8rem',
+    borderRadius: '50%',
+    objectFit: 'cover',
+    border: '1px solid #27292D',
+    flexShrink: 0,
   },
   name: {
-    fontSize: '1.9rem',
-    fontWeight: '700',
-    color: '#ffffff',
+    fontSize: '1.7rem',
+    fontWeight: '600',
+    color: '#F2EFE9',
     lineHeight: 1.2,
   },
   handle: {
-    fontSize: '1.3rem',
-    color: '#8d94a5',
+    fontSize: '1.25rem',
+    color: '#969696',
   },
-  ratingBadge: {
-    fontSize: '1.3rem',
+  ratingText: {
+    fontSize: '1.25rem',
     fontWeight: '600',
-    color: '#ffc107',
-    background: 'rgba(255, 193, 7, 0.1)',
-    padding: '0.3rem 0.8rem',
-    borderRadius: '0.6rem',
+    color: '#F2EFE9',
+    flexShrink: 0,
   },
   specialty: {
-    fontSize: '1.4rem',
-    color: '#ff3b30',
+    fontSize: '1.35rem',
+    color: '#F2EFE9',
     fontWeight: '500',
-    marginBottom: '0.6rem',
+    marginBottom: '0.35rem',
   },
   gear: {
-    fontSize: '1.3rem',
-    color: '#71788a',
-    marginBottom: '2rem',
+    fontSize: '1.25rem',
+    color: '#969696',
+    marginBottom: '1.6rem',
+    lineHeight: 1.45,
+  },
+  thumbStrip: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    gap: '0.6rem',
+    marginBottom: '1.8rem',
   },
   footerRow: {
     marginTop: 'auto',
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     paddingTop: '1.4rem',
-    borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+    borderTop: '1px solid #27292D',
   },
-  fromLabel: {
-    fontSize: '1.1rem',
-    color: '#71788a',
+  rateLabel: {
     display: 'block',
+    fontSize: '1.05rem',
+    letterSpacing: '0.1em',
     textTransform: 'uppercase',
+    color: '#969696',
+    marginBottom: '0.2rem',
   },
-  rate: {
-    fontSize: '1.8rem',
-    fontWeight: '800',
-    color: '#ffffff',
-  },
-  currency: {
-    fontSize: '1.2rem',
-    fontWeight: '500',
-    color: '#ff3b30',
-  },
-  viewBtn: {
-    background: 'rgba(255, 255, 255, 0.1)',
-    color: '#ffffff',
-    padding: '0.8rem 1.4rem',
-    borderRadius: '0.8rem',
-    fontSize: '1.3rem',
+  rateValue: {
+    fontSize: '1.55rem',
     fontWeight: '600',
-    border: '1px solid rgba(255, 255, 255, 0.12)',
-    transition: 'all 0.2s',
+    color: '#F2EFE9',
   },
 };
